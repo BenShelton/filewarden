@@ -1,12 +1,11 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+
 use filewarden::{
-    config::{default_config_path, Config},
-    engine::scan_all,
-    init, notify, output,
-    trash_backend::{SystemTrash, TrashBackend},
+    commands::{self, check::CheckArgs, enforce::EnforceArgs, init::InitArgs},
+    config::default_config_path,
 };
-use std::{path::PathBuf, process::ExitCode, time::SystemTime};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -59,17 +58,7 @@ enum Command {
     },
 }
 
-fn main() -> ExitCode {
-    match run() {
-        Ok(code) => ExitCode::from(code),
-        Err(err) => {
-            eprintln!("error: {err:#}");
-            ExitCode::from(1)
-        }
-    }
-}
-
-fn run() -> Result<u8> {
+fn main() -> Result<()> {
     let cli = Cli::parse();
     let config_path = match cli.config {
         Some(path) => path,
@@ -77,85 +66,21 @@ fn run() -> Result<u8> {
     };
 
     match cli.command {
-        Command::Init { force } => match init::init_config(force) {
-            Ok(path) => {
-                println!("Created {}", path.display());
-                Ok(0)
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
-                eprintln!("{error}");
-                Ok(1)
-            }
-            Err(error) => {
-                eprintln!("Failed to initialise FileWarden: {error}");
-                Ok(1)
-            }
-        },
-        Command::Check {
+        Command::Init { force } => commands::init::run(InitArgs { config_path, force }),
+        Command::Check { json, notify } => commands::check::run(CheckArgs {
+            config_path,
             json,
-            notify: should_notify,
-        } => {
-            let config = Config::load(&config_path)?;
-            let policies = config.policies()?;
-            let violations = scan_all(&policies, SystemTime::now())?;
-            if json {
-                output::print_json(&violations)?;
-            } else {
-                output::print_human(&policies, &violations);
-            }
-
-            if should_notify && !violations.is_empty() {
-                notify::notify(
-                    "filewarden policy",
-                    &format!("{} file(s) violate retention policy", violations.len()),
-                )?;
-            }
-
-            Ok(if violations.is_empty() { 0 } else { 2 })
-        }
+            notify,
+        }),
         Command::Enforce {
             dry_run,
             json,
-            notify: should_notify,
-        } => {
-            let config = Config::load(&config_path)?;
-            let policies = config.policies()?;
-            let violations = scan_all(&policies, SystemTime::now())?;
-            if json {
-                output::print_json(&violations)?;
-            } else {
-                output::print_human(&policies, &violations);
-            }
-
-            if dry_run {
-                if should_notify && !violations.is_empty() {
-                    notify::notify(
-                        "filewarden dry run",
-                        &format!("{} file(s) would be moved to Trash", violations.len()),
-                    )?;
-                }
-                return Ok(0);
-            }
-
-            let backend = SystemTrash;
-            let mut trashed = 0usize;
-            for violation in &violations {
-                backend.trash(&violation.path).with_context(|| {
-                    format!("enforcement stopped after trashing {trashed} file(s)")
-                })?;
-                trashed += 1;
-            }
-
-            if !json {
-                println!("Moved {trashed} file(s) to Trash.");
-            }
-            if should_notify && trashed > 0 {
-                notify::notify(
-                    "filewarden policy",
-                    &format!("Moved {trashed} file(s) to Trash"),
-                )?;
-            }
-            Ok(0)
-        }
+            notify,
+        } => commands::enforce::run(EnforceArgs {
+            config_path,
+            dry_run,
+            json,
+            notify,
+        }),
     }
 }

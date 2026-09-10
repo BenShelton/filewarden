@@ -20,6 +20,11 @@ src/
 ├── output.rs          # Human-readable and JSON report formatting
 ├── trash_backend.rs   # TrashBackend trait + SystemTrash impl (uses `trash` crate)
 ├── notify.rs          # macOS osascript notifications (compile-gated to macos)
+├── commands/          # Command implementations (check, enforce, init)
+│   ├── mod.rs         # Command module exports
+│   ├── check.rs       # Check command implementation
+│   ├── enforce.rs     # Enforce command implementation
+│   └── init.rs        # Init command implementation
 └── init.rs            # Scaffolds default config.toml to ~/.config/filewarden/
 ```
 
@@ -78,7 +83,7 @@ Dev deps: `filetime`, `tempfile`.
 | `fw enforce --dry-run` | Preview enforcement without changes |
 | `fw init` | Scaffold default config (use `--force` to overwrite) |
 
-All scanning commands accept `--config <path>` to override the default config location.
+All commands accept `--config <path>` to override the default config location.
 
 ## Testing
 
@@ -102,7 +107,7 @@ CI runs on macOS and Linux.
 
 1. Add a variant to the `Command` enum in `src/main.rs`.
 2. Handle it in the `run()` match.
-3. Add logic in a new module under `src/` if it exceeds ~20 lines, or in an existing module if it fits.
+3. Add logic in a new module under `src/commands/`.
 
 ### Adding a new policy config field
 
@@ -132,6 +137,7 @@ When making changes, keep these in sync:
 | New config option | `config.rs`, `init.rs` (template), `examples/config.toml`, `README.md` |
 | New CLI flag | `main.rs`, `README.md` |
 | New dependency | `Cargo.toml` |
+| New command | `src/commands/` module files, `main.rs`, `README.md` |
 | New feature | `README.md` (Possible next features → implemented), relevant tests |
 
 ## Gotchas

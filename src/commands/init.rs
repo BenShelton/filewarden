@@ -1,6 +1,24 @@
+use anyhow::bail;
+use anyhow::Result;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+
+pub struct InitArgs {
+    pub config_path: PathBuf,
+    pub force: bool,
+}
+
+pub fn run(args: InitArgs) -> Result<()> {
+    match init_config(&args.config_path, args.force) {
+        Ok(_) => {
+            println!("Created {}", args.config_path.display());
+            Ok(())
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => bail!(error),
+        Err(error) => bail!("Failed to initialise FileWarden: {error}"),
+    }
+}
 
 const DEFAULT_CONFIG: &str = r#"# FileWarden configuration
 #
@@ -26,35 +44,11 @@ version = 1
 
 "#;
 
-/// Returns the default FileWarden configuration path.
-///
-/// ~/.config/filewarden/config.toml
-pub fn config_path() -> io::Result<PathBuf> {
-    let home = dirs::home_dir().ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::NotFound,
-            "could not determine the current user's home directory",
-        )
-    })?;
-
-    Ok(home.join(".config").join("filewarden").join("config.toml"))
-}
-
-/// Initialise the default configuration.
+/// Initialise a configuration at an explicit path.
 ///
 /// By default, refuses to overwrite an existing configuration.
 /// Pass `force = true` to replace it.
-pub fn init_config(force: bool) -> io::Result<PathBuf> {
-    let path = config_path()?;
-    init_config_at(&path, force)?;
-    Ok(path)
-}
-
-/// Initialise a configuration at an explicit path.
-///
-/// This function is separated from `init_config` so that it can be tested
-/// without modifying the user's real home directory.
-pub fn init_config_at(path: &Path, force: bool) -> io::Result<()> {
+fn init_config(path: &Path, force: bool) -> io::Result<()> {
     if path.exists() && !force {
         return Err(io::Error::new(
             io::ErrorKind::AlreadyExists,
@@ -90,7 +84,7 @@ mod tests {
             .join("filewarden")
             .join("config.toml");
 
-        init_config_at(&path, false).unwrap();
+        init_config(&path, false).unwrap();
 
         assert!(path.exists());
 
@@ -105,7 +99,7 @@ mod tests {
 
         fs::write(&path, "existing config").unwrap();
 
-        let result = init_config_at(&path, false);
+        let result = init_config(&path, false);
 
         assert!(result.is_err());
         assert_eq!(fs::read_to_string(&path).unwrap(), "existing config");
@@ -118,7 +112,7 @@ mod tests {
 
         fs::write(&path, "existing config").unwrap();
 
-        init_config_at(&path, true).unwrap();
+        init_config(&path, true).unwrap();
 
         assert_eq!(fs::read_to_string(&path).unwrap(), DEFAULT_CONFIG);
     }
@@ -128,7 +122,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let path = dir.path().join("config.toml");
 
-        init_config_at(&path, false).unwrap();
+        init_config(&path, false).unwrap();
 
         let contents = fs::read_to_string(&path).unwrap();
 

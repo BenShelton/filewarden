@@ -33,7 +33,7 @@ cargo install filewarden
 By default the config is read from the platform config directory. On macOS that is typically:
 
 ```text
-~/Library/Application Support/filewarden/config.toml
+~/.config/filewarden/config.toml
 ```
 
 You can always choose an explicit path with `--config`.
