@@ -1,0 +1,31 @@
+[package]
+name = "filewarden"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Declarative per-folder file retention policies with safe Trash enforcement"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/benshelton/filewarden"
+readme = "README.md"
+keywords = ["retention", "cleanup", "macos", "trash", "cli"]
+categories = ["command-line-utilities", "filesystem"]
+
+[[bin]]
+name = "fw"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+globset = "0.4"
+humantime = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+trash = "5"
+walkdir = "2"
+
+[dev-dependencies]
+filetime = "0.2"
+tempfile = "3"

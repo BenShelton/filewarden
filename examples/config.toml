@@ -1,0 +1,21 @@
+version = 1
+
+[[policies]]
+name = "downloads"
+path = "~/Downloads"
+retain = "14d"
+recursive = true
+exclude = ["*.keep", ".DS_Store"]
+
+[[policies]]
+name = "work"
+path = "~/Documents/Work"
+retain = "30d"
+recursive = true
+exclude = [".git/**", "**/*.keep"]
+
+[[policies]]
+name = "archive"
+path = "~/Documents/Archive"
+retain = "180d"
+recursive = true
