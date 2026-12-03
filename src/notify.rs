@@ -1,9 +1,11 @@
-use anyhow::{bail, Context, Result};
-use std::process::Command;
+use anyhow::{bail, Result};
 
 pub fn notify(title: &str, message: &str) -> Result<()> {
     #[cfg(target_os = "macos")]
     {
+        use anyhow::Context;
+        use std::process::Command;
+
         let script = format!(
             "display notification {} with title {}",
             apple_script_string(message),
@@ -26,6 +28,7 @@ pub fn notify(title: &str, message: &str) -> Result<()> {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
 fn apple_script_string(value: &str) -> String {
     let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
     format!("\"{escaped}\"")
