@@ -6,6 +6,7 @@
 
 - **Binary name**: `fw`
 - **Language**: Rust (edition 2021, MSRV 1.75)
+- **Development toolchain**: Pinned in `rust-toolchain.toml` and used by CI
 - **Platform**: macOS primary, scanning and trash are intentionally portable
 - **License**: MIT OR Apache-2.0
 
@@ -96,7 +97,7 @@ All commands accept `--config <path>` to override the default config location.
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test
+cargo test --all-features
 ```
 
 CI runs on macOS and Linux.

@@ -2,6 +2,8 @@
 
 Contributions are welcome.
 
+The repository pins Rust in `rust-toolchain.toml`; rustup selects it automatically when you work in the repository.
+
 Before opening a PR, please run:
 
 ```bash

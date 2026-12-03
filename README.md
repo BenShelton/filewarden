@@ -154,6 +154,8 @@ A launchd process may not automatically have access to protected folders such as
 
 ## Development
 
+The repository pins Rust in `rust-toolchain.toml`; rustup selects it automatically. CI uses the same version.
+
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
