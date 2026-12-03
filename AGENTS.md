@@ -33,7 +33,7 @@ src/
 1. **Policy engine is read-only** — it only identifies violations. Trash is a separate concern behind a trait (`TrashBackend`).
 2. **Safety over convenience** — `enforce` moves to Trash (never permanently deletes). `enforce --dry-run` is also read-only. Symlinks not followed by default. Directories are never removed.
 3. **Config describes staleness, not actions** — enforcement is an explicit command choice, not a config toggle.
-4. **Exit codes**: `0` = success/no violations, `1` = error, `2` = check found violations. Designed for monitoring/scheduling.
+4. **Exit codes**: `0` = command completed successfully, including checks with violations; `1` = error. `check` currently does not use a distinct exit code for violations.
 
 ## Configuration
 
@@ -89,7 +89,7 @@ All commands accept `--config <path>` to override the default config location.
 
 - **Unit tests**: Inline in `config.rs`, `init.rs`, `notify.rs`.
 - **Integration tests**: `tests/filewarden.rs` — tests `scan_policy` with real temp directories and manipulated mtime.
-- Run everything with: `cargo test`
+- Run everything with: `cargo test --all-features`
 
 ### CI gates
 
@@ -145,5 +145,4 @@ When making changes, keep these in sync:
 - **`mtime` only**: The scanner uses filesystem modification time. Opening a file does not extend retention.
 - **Future timestamps**: Files with a modification time in the future are treated as age zero (not violations).
 - **Exclude globs are relative**: Patterns in `exclude` are matched against paths relative to the policy root, not absolute paths.
-- **Config path**: The README mentions `~/Library/Application Support/` for macOS but the actual default code path is `~/.config/filewarden/config.toml`. The README text is outdated relative to the code — prefer `~/.config/`.
-- **Notify is macOS-only**: On non-macOS platforms, `--notify` will error out with a bail.
+- **Notify is macOS-only**: On non-macOS platforms, a command returns an error if it needs to send a notification.

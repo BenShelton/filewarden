@@ -30,13 +30,21 @@ cargo install filewarden
 
 ## Configuration
 
-By default the config is read from the platform config directory. On macOS that is typically:
+By default the config is read from:
 
 ```text
 ~/.config/filewarden/config.toml
 ```
 
 You can always choose an explicit path with `--config`.
+
+Create the default config and its parent directories with:
+
+```bash
+fw init
+```
+
+This refuses to overwrite an existing config. Use `fw init --force` to replace it.
 
 Example:
 
@@ -81,6 +89,8 @@ Report violations and send a macOS notification:
 fw check --notify
 ```
 
+Notifications are only supported on macOS. On other platforms, the command returns an error if it needs to send a notification.
+
 Machine-readable output:
 
 ```bash
@@ -103,9 +113,8 @@ fw enforce
 
 - `0`: success, or successful enforcement/dry-run
 - `1`: configuration, filesystem, notification, or enforcement error
-- `2`: `check` completed successfully and found one or more violations
 
-The non-zero `check` result makes the CLI convenient for monitoring systems and shell scripts.
+At present, `check` does not use a distinct exit code for violations; inspect its output (or use `--json`) to determine whether any were found.
 
 ## Scheduling on macOS
 
@@ -148,7 +157,7 @@ A launchd process may not automatically have access to protected folders such as
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test
+cargo test --all-features
 ```
 
 CI runs those checks on both macOS and Linux.
