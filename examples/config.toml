@@ -5,14 +5,14 @@ name = "downloads"
 path = "~/Downloads"
 retain = "14d"
 recursive = true
-exclude = ["*.keep", ".DS_Store"]
+exclude = ["*.keep"]
 
 [[policies]]
 name = "work"
 path = "~/Documents/Work"
 retain = "30d"
 recursive = true
-exclude = [".git/**", "**/*.keep"]
+exclude = [".DS_Store", ".git/**", "**/*.keep"]
 
 [[policies]]
 name = "archive"

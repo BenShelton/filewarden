@@ -46,34 +46,13 @@ fw init
 
 This refuses to overwrite an existing config. Use `fw init --force` to replace it.
 
-Example:
-
-```toml
-version = 1
-
-[[policies]]
-name = "downloads"
-path = "~/Downloads"
-retain = "14d"
-recursive = true
-exclude = ["*.keep", ".DS_Store"]
-
-[[policies]]
-name = "work"
-path = "~/Documents/Work"
-retain = "30d"
-recursive = true
-exclude = [".git/**", "**/*.keep"]
-
-[[policies]]
-name = "archive"
-path = "~/Documents/Archive"
-retain = "180d"
-```
+See a sample config in [examples](./examples/config.toml).
 
 Durations use human-readable values such as `12h`, `30d`, `8w`, or combinations accepted by the `humantime` crate.
 
 Exclude globs are matched against paths relative to the policy root.
+If `exclude` is omitted it uses a default; an explicit list replaces that default.
+Set `exclude = []` to exclude nothing.
 
 ## Usage
 
@@ -118,7 +97,7 @@ At present, `check` does not use a distinct exit code for violations; inspect it
 
 ## Scheduling on macOS
 
-An example launchd file is provided at `examples/com.example.filewarden.plist`.
+An example launchd file is provided in the [examples](./examples/com.example.filewarden.plist).
 
 Copy and edit it:
 

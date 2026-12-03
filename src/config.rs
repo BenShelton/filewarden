@@ -24,7 +24,7 @@ pub struct PolicyConfig {
     pub retain: String,
     #[serde(default = "default_true")]
     pub recursive: bool,
-    #[serde(default)]
+    #[serde(default = "default_excludes")]
     pub exclude: Vec<String>,
     #[serde(default)]
     pub follow_symlinks: bool,
@@ -32,6 +32,10 @@ pub struct PolicyConfig {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_excludes() -> Vec<String> {
+    vec![".DS_Store".to_string(), ".git/**".to_string()]
 }
 
 #[derive(Debug, Clone)]
@@ -138,5 +142,34 @@ mod tests {
         )
         .unwrap();
         assert!(cfg.validate().is_err());
+    }
+
+    #[test]
+    fn defaults_excludes_when_omitted() {
+        let cfg: Config = toml::from_str(
+            r#"
+            [[policies]]
+            path = "/tmp/x"
+            retain = "1d"
+        "#,
+        )
+        .unwrap();
+
+        assert_eq!(cfg.policies[0].exclude, vec![".DS_Store", ".git/**"]);
+    }
+
+    #[test]
+    fn allows_empty_exclude_list() {
+        let cfg: Config = toml::from_str(
+            r#"
+            [[policies]]
+            path = "/tmp/x"
+            retain = "1d"
+            exclude = []
+        "#,
+        )
+        .unwrap();
+
+        assert!(cfg.policies[0].exclude.is_empty());
     }
 }

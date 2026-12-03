@@ -29,6 +29,7 @@ const DEFAULT_CONFIG: &str = r#"# FileWarden configuration
 # `fw enforce` moves violating files to the macOS Trash.
 #
 # Paths beginning with `~` refer to your home directory.
+# If `exclude` is omitted a default exclude list is used. Use `exclude = []` to disable exclusions.
 
 version = 1
 

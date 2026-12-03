@@ -46,16 +46,17 @@ version = 1
 [[policies]]
 name = "downloads"
 path = "~/Downloads"
-retain = "14d"           # humantime duration
-recursive = true          # default: true
-exclude = ["*.keep"]      # globset globs, relative to policy root
-follow_symlinks = false   # default: false
+retain = "14d"                    # humantime duration
+recursive = true                  # default: true
+exclude = [".DS_Store", "*.keep"] # globset globs, relative to policy root
+follow_symlinks = false           # default: false
 ```
 
 - `version` defaults to `1`; other versions are rejected.
 - `name` is optional (derived from the path's filename if omitted).
 - `path` supports `~` expansion.
 - `retain` uses `humantime` duration strings (`12h`, `30d`, `8w`, etc.).
+- `exclude` uses a default list when omitted; an explicit list replaces it, and `exclude = []` excludes nothing.
 
 ## Dependencies
 
